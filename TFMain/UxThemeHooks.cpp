@@ -328,7 +328,7 @@ HRESULT WINAPI UxThemeHooks::MyDrawThemeBackground(
 			}
 
 			if (
-				(iPartId == MENU_POPUPITEM || iPartId == MENU_POPUPITEM_FOCUSABLE) &&
+				(iPartId == MENU_POPUPITEM || iPartId == MENU_POPUPITEMFOCUSABLE) &&
 				iStateId == MPI_HOT &&
 				!MenuHandler::g_menuContext.customRendering.enable
 			)
@@ -692,6 +692,7 @@ void __thiscall UxThemeHooks::CThemeMenu::MyDrawItemBitmap2(HWND hWnd, HDC hdc, 
 
 void UxThemeHooks::Prepare()
 {
+#if !defined(_M_ARM64)
 	g_useCompatibleMode = static_cast<bool>(RegHelper::Get<DWORD>({ L"Menu" }, L"EnableCompatibilityMode", 0));
 	if (IsE8OffsetAllReady())
 	{
@@ -993,6 +994,7 @@ void UxThemeHooks::Prepare()
 		std::format(L"Over. \n"),
 		true
 	);
+#endif
 }
 
 void UxThemeHooks::Startup()
@@ -1004,7 +1006,11 @@ void UxThemeHooks::Startup()
 		return;
 	}
 
+#if defined(_M_ARM64)
+	g_compatibleMode = true;
+#else
 	g_compatibleMode = g_useCompatibleMode;
+#endif
 	g_actualDrawThemeBackground = reinterpret_cast<decltype(g_actualDrawThemeBackground)>(GetProcAddress(uxthemeModule, "DrawThemeBackground"));
 	g_actualDrawThemeText = reinterpret_cast<decltype(g_actualDrawThemeText)>(GetProcAddress(uxthemeModule, "DrawThemeText"));
 

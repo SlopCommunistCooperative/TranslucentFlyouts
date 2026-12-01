@@ -88,6 +88,23 @@ Windows 11
 1. Run "`uninstall.cmd`" as administrator.
 2. Delete the remaining files. (It is recommended to logoff before doing it)
 
+## Build for Windows ARM64
+
+Install Visual Studio 2022 Build Tools with the ARM64 C++ toolset and Windows SDK 10.0.26100.0 or later. From a developer prompt targeting ARM64, run:
+
+```bat
+msbuild TranslucentFlyouts.sln -t:Restore -p:RestorePackagesConfig=true
+git init packages\Detours-arm64
+git -C packages\Detours-arm64 fetch --depth 1 https://github.com/microsoft/Detours.git adb07604aa56508448b95bf037c2a6d0d3b6831a
+git -C packages\Detours-arm64 switch --detach FETCH_HEAD
+pushd packages\Detours-arm64\src
+nmake DETOURS_TARGET_PROCESSOR=ARM64
+popd
+msbuild TranslucentFlyouts.sln -m -p:Configuration=Release -p:Platform=ARM64
+```
+
+The DLLs are in `Build\ARM64\Release` and `Build\ARM64\Release\import`. The ARM64 Win32 DLL uses menu compatibility mode; x86/x64-specific instruction patches and cross-thread subclass attachment are not available. The experimental `TFModern` DLL still requires x64 XAML signatures to style modern flyouts.
+
 ## How to configure
 Thanks to **[@Satanarious](https://github.com/Satanarious/)**'s hard work, a perfect and easy-to-use GUI can be found [here](https://github.com/Satanarious/TransparentFlyoutsConfig)!  
 [Take me to the download page!](https://github.com/Satanarious/TransparentFlyoutsConfig/releases/latest)   

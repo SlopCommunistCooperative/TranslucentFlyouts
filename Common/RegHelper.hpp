@@ -7,11 +7,13 @@ namespace TranslucentFlyouts
 	namespace RegHelper
 	{
 		constexpr std::wstring_view g_regPath{ L"Software\\TranslucentFlyouts" };
-#ifdef _WIN64
+#if defined(_M_ARM64)
+		constexpr std::wstring_view g_internalRegPath{ L"Software\\TranslucentFlyouts_Internals(ARM64)" };
+#elif defined(_WIN64)
 		constexpr std::wstring_view g_internalRegPath{ L"Software\\TranslucentFlyouts_Internals" };
 #else
 		constexpr std::wstring_view g_internalRegPath{ L"Software\\TranslucentFlyouts_Internals(x86)" };
-#endif // _WIN64
+#endif
 
 		template <typename T, bool reverse>
 		inline std::optional<T> GetValueInternal(std::wstring_view root, std::vector<std::wstring_view> keyTree, std::wstring_view valueName, size_t maxFallThrough) try

@@ -125,7 +125,7 @@ bool MenuRendering::HandleCustomRendering(HDC hdc, int partId, int stateId, cons
 		return true;
 	}
 
-	if ((partId == MENU_POPUPITEM || partId == MENU_POPUPITEM_FOCUSABLE))
+	if ((partId == MENU_POPUPITEM || partId == MENU_POPUPITEMFOCUSABLE))
 	{
 		if (stateId == MPI_DISABLEDHOT)
 		{
@@ -298,7 +298,7 @@ bool MenuRendering::HandleDrawThemeBackground(
 			}
 		}
 
-		if ((iPartId == MENU_POPUPITEM || iPartId == MENU_POPUPITEM_FOCUSABLE))
+		if ((iPartId == MENU_POPUPITEM || iPartId == MENU_POPUPITEMFOCUSABLE))
 		{
 			if (iStateId == MPI_DISABLEDHOT)
 			{
@@ -340,7 +340,7 @@ bool MenuRendering::HandleDrawThemeBackground(
 			iPartId != MENU_POPUPBORDERS &&
 			iPartId != MENU_POPUPGUTTER &&
 			iPartId != MENU_POPUPITEM &&
-			iPartId != MENU_POPUPITEM_FOCUSABLE
+			iPartId != MENU_POPUPITEMFOCUSABLE
 		)
 		{
 			return false;

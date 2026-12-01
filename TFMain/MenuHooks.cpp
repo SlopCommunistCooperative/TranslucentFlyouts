@@ -58,7 +58,7 @@ namespace TranslucentFlyouts::MenuHooks
 	HookHelper::OffsetStorage g_CreateStoreIcon_FlagsData_Offset{ 0 };
 #pragma data_seg()
 #pragma comment(linker,"/SECTION:.shared,RWS")
-#ifdef _WIN64
+#if defined(_M_X64)
 	BYTE g_CreateStoreIcon_FlagsOpCode[]
 	{
 		0x41, 0xB8,							// mov r8d, 20000004h
@@ -66,7 +66,7 @@ namespace TranslucentFlyouts::MenuHooks
 		0x48, 0x8B, 0xD7					// mov rdx, rdi
 	};
 	constexpr DWORD64 g_opCodeFlagsDataOffset{ 2 };
-#else
+#elif defined(_M_IX86)
 	BYTE g_CreateStoreIcon_FlagsOpCode[]
 	{
 		0x68,								// push 20000004h
@@ -74,7 +74,7 @@ namespace TranslucentFlyouts::MenuHooks
 		0xFF, 0X75, 0x0C					// push dword ptr [ebp+0Ch]
 	};
 	constexpr DWORD64 g_opCodeFlagsDataOffset{ 1 };
-#endif // _WIN64
+#endif
 
 	PVOID g_cookie{nullptr};
 	PVOID g_actualGetBackgroundColorForAppUserModelId{nullptr};
@@ -137,7 +137,9 @@ void MenuHooks::Prepare()
 		return;
 	}
 
+#if defined(_M_X64) || defined(_M_IX86)
 	HookHelper::OffsetStorage CreateStoreIcon_Offset{ 0 };
+#endif
 
 	auto shell32Module{ wil::unique_hmodule{LoadLibraryW(L"shell32.dll")} };
 	auto currentVersion{ Utils::GetVersion(shell32Module.get()) };
@@ -171,6 +173,7 @@ void MenuHooks::Prepare()
 			{
 				g_GetBackgroundColorForAppUserModelId_Offset = functionOffset;
 			}
+#if defined(_M_X64) || defined(_M_IX86)
 			if (!strcmp(fullyUnDecoratedFunctionName, "CreateStoreIcon") || !strcmp(fullyUnDecoratedFunctionName, "_CreateStoreIcon@12"))
 			{
 				CreateStoreIcon_Offset = functionOffset;
@@ -188,8 +191,10 @@ void MenuHooks::Prepare()
 					}
 				}
 			}
-
 			if (IsAPIOffsetReady() && CreateStoreIcon_Offset.IsValid())
+#else
+			if (IsAPIOffsetReady())
+#endif
 			{
 				return false;
 			}

@@ -151,7 +151,7 @@ catch(...) {}
 
 PVOID HookHelper::InjectCallbackToThread(DWORD threadId, const std::function<void()>& callback) try
 {
-#ifdef _WIN64
+#ifdef _M_X64
 wil::unique_handle threadHandle{ OpenThread(THREAD_SET_CONTEXT | THREAD_GET_CONTEXT | THREAD_SUSPEND_RESUME, FALSE, threadId) };
 	THROW_LAST_ERROR_IF_NULL(threadHandle);
 

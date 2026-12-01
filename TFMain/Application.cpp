@@ -4,6 +4,7 @@
 #include "Api.hpp"
 #include "Framework.hpp"
 #include "Application.hpp"
+#include "RegHelper.hpp"
 
 using namespace TranslucentFlyouts;
 
@@ -18,21 +19,8 @@ namespace TranslucentFlyouts::Application
 
 void Application::ClearCache()
 {
-#ifdef _WIN64
-	SHDeleteKeyW(
-		HKEY_LOCAL_MACHINE, L"SOFTWARE\\TranslucentFlyouts_Internals"
-	);
-	SHDeleteKeyW(
-		HKEY_CURRENT_USER, L"SOFTWARE\\TranslucentFlyouts_Internals"
-	);
-#else
-	SHDeleteKeyW(
-		HKEY_LOCAL_MACHINE, L"SOFTWARE\\TranslucentFlyouts_Internals(x86)"
-	);
-	SHDeleteKeyW(
-		HKEY_CURRENT_USER, L"SOFTWARE\\TranslucentFlyouts_Internals(x86)"
-	);
-#endif // _WIN64
+	SHDeleteKeyW(HKEY_LOCAL_MACHINE, RegHelper::g_internalRegPath.data());
+	SHDeleteKeyW(HKEY_CURRENT_USER, RegHelper::g_internalRegPath.data());
 }
 
 HRESULT Application::InstallHook()
