@@ -101,9 +101,14 @@ pushd packages\Detours-arm64\src
 nmake DETOURS_TARGET_PROCESSOR=ARM64
 popd
 msbuild TranslucentFlyouts.sln -m -p:Configuration=Release -p:Platform=ARM64
+powershell -NoProfile -File Scripts\Package-ARM64.ps1
 ```
 
-The DLLs are in `Build\ARM64\Release` and `Build\ARM64\Release\import`. The ARM64 Win32 DLL uses menu compatibility mode; x86/x64-specific instruction patches and cross-thread subclass attachment are not available. The experimental `TFModern` DLL still requires x64 XAML signatures to style modern flyouts.
+Extract `Build\TranslucentFlyouts-ARM64.zip` into a new permanent folder and run `install.cmd` as administrator. The ARM64 installer uses Windows DbgHelp directly. Leave the build stub in `Build\ARM64\Release\import` out of the installation.
+
+For translucent WinUI highlights and softer separators, import `WinUI-menu.reg`. Choose `Light-menu.reg` for the same styling with a brighter light-mode backdrop that reduces interference from content behind the menu. Packaging derives both presets from the project's Windows App SDK. Both keep your dark backdrop and separator width.
+
+The ARM64 Win32 DLL uses menu compatibility mode. The optional `Menu\NoModernAppBackgroundColor` setting defaults to 0 on ARM64. The x86/x64 instruction patches and cross-thread subclass attachment are unavailable. The experimental `TFModern` DLL still requires x64 XAML signatures to style modern flyouts.
 
 ## How to configure
 Thanks to **[@Satanarious](https://github.com/Satanarious/)**'s hard work, a perfect and easy-to-use GUI can be found [here](https://github.com/Satanarious/TransparentFlyoutsConfig)!  

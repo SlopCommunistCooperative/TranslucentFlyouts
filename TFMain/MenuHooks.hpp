@@ -3,6 +3,7 @@
 
 namespace TranslucentFlyouts::MenuHooks
 {
+	bool ShouldEnableIconHooks();
 	void Prepare();
 	void Startup();
 	void Shutdown();

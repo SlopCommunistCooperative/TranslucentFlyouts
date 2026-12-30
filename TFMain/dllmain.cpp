@@ -9,6 +9,7 @@
 using namespace TranslucentFlyouts;
 
 LPTOP_LEVEL_EXCEPTION_FILTER g_old{ nullptr };
+bool g_filterInstalled{ false };
 LONG NTAPI TopLevelExceptionFilter(EXCEPTION_POINTERS* exceptionInfo)
 {
 	LONG result{ g_old ? g_old(exceptionInfo) : EXCEPTION_CONTINUE_SEARCH };
@@ -114,6 +115,7 @@ BOOL APIENTRY DllMain(
 				)
 				{
 					g_old = SetUnhandledExceptionFilter(TopLevelExceptionFilter);
+					g_filterInstalled = true;
 				}
 				Framework::Startup();
 			}
@@ -122,9 +124,11 @@ BOOL APIENTRY DllMain(
 
 		case DLL_PROCESS_DETACH:
 		{
-			if (g_old)
+			// A null previous handler is valid and must also be restored on unload.
+			if (g_filterInstalled)
 			{
 				SetUnhandledExceptionFilter(g_old);
+				g_filterInstalled = false;
 			}
 			Framework::Shutdown();
 

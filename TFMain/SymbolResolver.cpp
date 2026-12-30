@@ -57,6 +57,7 @@ BOOL CALLBACK SymbolResolver::SymCallback(
 	return FALSE;
 }
 
+#ifndef TF_SYSTEM_DBGHELP
 HMODULE WINAPI SymbolResolver::MyLoadLibraryExW(
 	LPCWSTR lpLibFileName,
 	HANDLE  hFile,
@@ -75,12 +76,15 @@ HMODULE WINAPI SymbolResolver::MyLoadLibraryExW(
 
 	return LoadLibraryW(Utils::make_current_folder_file_str(L"symsrv-for-tf.dll").c_str());
 }
+#endif
 
 SymbolResolver::SymbolResolver(std::wstring_view sessionName) : m_sessionName{ sessionName }
 {
 	try
 	{
+#ifndef TF_SYSTEM_DBGHELP
 		m_LoadLibraryExW_Org = HookHelper::WriteIAT(GetModuleHandleW(L"dbghelp-for-tf.dll"), "api-ms-win-core-libraryloader-l1-1-0.dll", "LoadLibraryExW", MyLoadLibraryExW);
+#endif
 
 		THROW_IF_WIN32_BOOL_FALSE(SymInitialize(GetCurrentProcess(), nullptr, FALSE));
 
@@ -104,7 +108,9 @@ SymbolResolver::SymbolResolver(std::wstring_view sessionName) : m_sessionName{ s
 SymbolResolver::~SymbolResolver() noexcept
 {
 	SymCleanup(GetCurrentProcess());
+#ifndef TF_SYSTEM_DBGHELP
 	m_LoadLibraryExW_Org = HookHelper::WriteIAT(GetModuleHandleW(L"dbghelp-for-tf.dll"), "api-ms-win-core-libraryloader-l1-1-0.dll", "LoadLibraryExW", m_LoadLibraryExW_Org);
+#endif
 }
 
 HRESULT SymbolResolver::Walk(std::wstring_view dllName, std::string_view mask, std::function<bool(PSYMBOL_INFO, ULONG)> callback) try

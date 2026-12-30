@@ -170,6 +170,7 @@ HRESULT Application::InstallApp() try
 	using namespace wil;
 	using namespace TranslucentFlyouts;
 
+#ifndef TF_SYSTEM_DBGHELP
 	THROW_IF_FAILED(
 		CopyFile2(
 			Utils::make_current_folder_file_str(L"dbghelp-for-tf.dll").c_str(),
@@ -177,6 +178,7 @@ HRESULT Application::InstallApp() try
 			nullptr
 		)
 	);
+#endif
 
 	HRESULT hr{ S_OK };
 	auto CleanUp{ Utils::RoInit(&hr) };
@@ -328,6 +330,7 @@ HRESULT Application::UninstallApp() try
 		ClearCache();
 	}
 
+#ifndef TF_SYSTEM_DBGHELP
 	if (
 		!DeleteFileW(
 			(wil::GetSystemDirectoryW<std::wstring>() + L"\\dbghelp-for-tf.dll").c_str()
@@ -342,6 +345,7 @@ HRESULT Application::UninstallApp() try
 			)
 		);
 	}
+#endif
 	{
 		com_ptr<ITaskService> taskService{ wil::CoCreateInstance<ITaskService>(CLSID_TaskScheduler) };
 		THROW_IF_FAILED(taskService->Connect(_variant_t{}, _variant_t{}, _variant_t{}, _variant_t{}));

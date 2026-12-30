@@ -120,6 +120,17 @@ HRESULT WINAPI MenuHooks::MyGetBackgroundColorForAppUserModelId(
 	return E_FAIL;
 }
 
+bool MenuHooks::ShouldEnableIconHooks()
+{
+#if defined(_M_ARM64)
+	// ARM64 compatibility mode does not require private shell32 icon symbols.
+	constexpr DWORD defaultValue = 0;
+#else
+	constexpr DWORD defaultValue = 1;
+#endif
+	return RegHelper::Get<DWORD>({ L"Menu" }, L"NoModernAppBackgroundColor", defaultValue) != 0;
+}
+
 void MenuHooks::Prepare()
 {
 	auto IsAPIOffsetReady = [&]()
@@ -132,7 +143,7 @@ void MenuHooks::Prepare()
 		return;
 	}
 
-	if (!RegHelper::Get<DWORD>({ L"Menu" }, L"NoModernAppBackgroundColor", 1))
+	if (!ShouldEnableIconHooks())
 	{
 		return;
 	}

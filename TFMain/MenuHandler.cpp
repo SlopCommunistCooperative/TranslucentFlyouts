@@ -125,14 +125,7 @@ void MenuHandler::Update()
 
 	MenuHooks::EnableHooks(true);
 
-	if (!RegHelper::Get<DWORD>({ L"Menu" }, L"NoModernAppBackgroundColor", 1))
-	{
-		MenuHooks::EnableIconHooks(false);
-	}
-	else
-	{
-		MenuHooks::EnableIconHooks(true);
-	}
+	MenuHooks::EnableIconHooks(MenuHooks::ShouldEnableIconHooks());
 }
 
 void CALLBACK MenuHandler::HandleWinEvent(
@@ -232,6 +225,66 @@ MARGINS MenuHandler::GetPopupMenuNonClientMargins(HWND hWnd)
 
 	return { mbi.rcBar.left - windowRect.left, windowRect.right - mbi.rcBar.right, mbi.rcBar.top - windowRect.top, windowRect.bottom - mbi.rcBar.bottom };
 }
+
+#if defined(_M_ARM64)
+// Explorer can composite a solid surface after the individual theme calls.
+// Recover coverage from the flat menu background before DWM composites it.
+static void ClearOpaqueMenuSurface(HDC dc, const RECT& rect)
+{
+	const auto width = rect.right - rect.left;
+	const auto height = rect.bottom - rect.top;
+	if (!dc || width <= 0 || height <= 0 || width > 4096 || height > 4096)
+		return;
+
+	UCHAR* bits{};
+	wil::unique_hdc memory{ CreateCompatibleDC(dc) };
+	wil::unique_hbitmap bitmap{ Utils::CreateDIB(width, -height, &bits) };
+	if (!memory || !bitmap || !bits)
+		return;
+	auto previous = SelectObject(memory.get(), bitmap.get());
+	if (!previous)
+		return;
+	auto restore = wil::scope_exit([&] { SelectObject(memory.get(), previous); });
+	if (!BitBlt(memory.get(), 0, 0, width, height, dc, rect.left, rect.top, SRCCOPY))
+		return;
+	GdiFlush();
+
+	auto pixels = reinterpret_cast<RGBQUAD*>(bits);
+	const auto count = width * height;
+	LONG histogram[256]{};
+	for (LONG i = 0; i < count; ++i)
+	{
+		const auto& p = pixels[i];
+		if (p.rgbRed == p.rgbGreen && p.rgbGreen == p.rgbBlue)
+			++histogram[p.rgbRed];
+	}
+	const auto peak = std::max_element(std::begin(histogram), std::end(histogram));
+	const int bg = static_cast<int>(peak - histogram);
+	if (*peak < count / 2 || !bg || (bg > 80 && bg < 224))
+		return;
+
+	for (LONG i = 0; i < count; ++i)
+	{
+		auto& p = pixels[i];
+		const int value = p.rgbRed;
+		if (value != p.rgbBlue || value != p.rgbGreen)
+		{
+			p.rgbReserved = 255;
+			continue;
+		}
+		if (bg >= 224 && value <= bg)
+			p = { 0, 0, 0, static_cast<BYTE>((bg - value) * 255 / bg) };
+		else if (bg <= 80 && value >= bg)
+		{
+			const auto alpha = static_cast<BYTE>((value - bg) * 255 / (255 - bg));
+			p = { alpha, alpha, alpha, alpha };
+		}
+		else
+			p.rgbReserved = 255;
+	}
+	BitBlt(dc, rect.left, rect.top, width, height, memory.get(), 0, 0, SRCCOPY);
+}
+#endif
 
 LRESULT CALLBACK MenuHandler::MenuSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR /*uIdSubclass*/, DWORD_PTR /*dwRefData*/)
 {
@@ -457,7 +510,8 @@ LRESULT CALLBACK MenuHandler::MenuSubclassProc(HWND hWnd, UINT uMsg, WPARAM wPar
 					SetMenuInfo(menu, &mi);
 				}
 
-				HookHelper::HwndProp::Set(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOwnerAttached);
+				// The active owner can change before this popup is destroyed.
+				HookHelper::HwndProp::Set(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOwnerAttached, menuOwner);
 				HookHelper::ForceSubclass::Attach<MenuOwnerSubclassProc>(menuOwner, true);
 			}
 			if (g_menuContext.type == MenuContext::Type::ClassicOrNativeTheme)
@@ -553,9 +607,10 @@ LRESULT CALLBACK MenuHandler::MenuSubclassProc(HWND hWnd, UINT uMsg, WPARAM wPar
 			HookHelper::HwndProp::Unset(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOriginalBackgroundBrush);
 		}
 
-		if (HookHelper::HwndProp::Get(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOwnerAttached))
+		if (auto menuOwner = HookHelper::HwndProp::Get<HWND>(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOwnerAttached))
 		{
-			HookHelper::ForceSubclass::Attach<MenuOwnerSubclassProc>(Utils::GetCurrentMenuOwner(), false);
+			if (IsWindow(menuOwner))
+				HookHelper::ForceSubclass::Attach<MenuOwnerSubclassProc>(menuOwner, false);
 			HookHelper::HwndProp::Unset(hWnd, HookHelper::Subclass::GetNamespace<MenuSubclassProc>(), menuOwnerAttached);
 		}
 
@@ -572,12 +627,13 @@ LRESULT CALLBACK MenuHandler::MenuSubclassProc(HWND hWnd, UINT uMsg, WPARAM wPar
 
 LRESULT CALLBACK MenuHandler::MenuOwnerSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	if (uMsg == WM_DRAWITEM)
+	if (uMsg == WM_DRAWITEM && lParam)
 	{
+		const auto previousItem = g_drawItemStruct;
 		g_drawItemStruct = reinterpret_cast<LPDRAWITEMSTRUCT>(lParam);
 		auto enterDrawItem = wil::scope_exit([&]
 		{
-			g_drawItemStruct = nullptr;
+			g_drawItemStruct = previousItem;
 		});
 
 		if (g_drawItemStruct->CtlType == ODT_MENU)
@@ -619,8 +675,14 @@ LRESULT CALLBACK MenuHandler::MenuOwnerSubclassProc(HWND hWnd, UINT uMsg, WPARAM
 							MenuRendering::HandleMenuBitmap(menuData->hbmpUnchecked, my_hbmpUnchecked);
 						}
 					}
-
+#if defined(_M_ARM64)
+					const auto item = g_drawItemStruct;
+#endif
 					auto result{ HookHelper::ForceSubclass::Storage<MenuOwnerSubclassProc>::CallOriginalWndProc(hWnd, uMsg, wParam, lParam) };
+#if defined(_M_ARM64)
+					if (!(item->itemState & (ODS_SELECTED | ODS_HOTLIGHT)))
+						ClearOpaqueMenuSurface(item->hDC, item->rcItem);
+#endif
 					return result;
 				}
 			}
