@@ -4,20 +4,25 @@
 
 TranslucentFlyouts 让 Windows 10 和 11 上的 Win32 弹出菜单呈现半透明效果。本项目基于 [ALTaleX531/TranslucentFlyouts](https://github.com/ALTaleX531/TranslucentFlyouts)，提供 ARM64 和 x64 构建脚本及可选的 WinUI 菜单预设。
 
+![Windows 11 默认 Bloom 壁纸透过亚克力右键菜单和“新建”子菜单](../Images/Acrylic/Bloom-New.png)
+
 [旧版 V1](https://github.com/ALTaleX531/TranslucentFlyoutsV1) · [GNU LGPL v3 许可证](../COPYING.LESSER)
 
 ## 目录
 
-- [图库](#gallery)
+- [图库](#图库)
 - [从源码构建](#从源码构建)
 - [如何使用](#how-to-use)
 - [如何配置](#how-to-configure)
 - [一些限制和兼容性相关的问题](#limitations-and-compatibility)
 - [依靠和引用](#dependencies-and-references)
 
-## Gallery
+## 图库
 
-图库
+<p align="center">
+  <img src="../Images/Acrylic/Bloom-File.png" width="49%" alt="浅色 Bloom 壁纸上的文件右键菜单，高亮“复制为路径”">
+  <img src="../Images/Acrylic/Bloom-View.png" width="49%" alt="深色 Bloom 壁纸上的 Windows 11 亚克力菜单和“查看”子菜单">
+</p>
 
 <details><summary><b>Acrylic 亚克力模糊</b></summary>
 

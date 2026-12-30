@@ -4,6 +4,8 @@
 
 TranslucentFlyouts makes Win32 popup menus translucent on Windows 10 and 11. This fork of [ALTaleX531/TranslucentFlyouts](https://github.com/ALTaleX531/TranslucentFlyouts) includes ARM64 and x64 build scripts and optional WinUI menu presets.
 
+![The Windows 11 Bloom wallpaper showing through the acrylic context menu and New submenu](./Images/Acrylic/Bloom-New.png)
+
 [Version 1](https://github.com/ALTaleX531/TranslucentFlyoutsV1) · [GNU LGPL v3](./COPYING.LESSER)
 
 ## Catalog
@@ -13,7 +15,13 @@ TranslucentFlyouts makes Win32 popup menus translucent on Windows 10 and 11. Thi
 - [How to configure](#how-to-configure)
 - [Limitations & Compatibility](#limitations-and-compatibility)
 - [Dependencies & References](#dependencies-and-references)
+
 ## Gallery
+
+<p align="center">
+  <img src="./Images/Acrylic/Bloom-File.png" width="49%" alt="Copy as path highlighted in an acrylic file menu over the light Bloom wallpaper">
+  <img src="./Images/Acrylic/Bloom-View.png" width="49%" alt="The View submenu over the dark Bloom wallpaper on Windows 11">
+</p>
 
 <details><summary><b>Acrylic</b></summary>
 
