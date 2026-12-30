@@ -4,6 +4,8 @@
 > 注意:   
 > [Menu](../CONFIG.md)中的`EnableCustomRendering`必须为1，否则本页面的值将会被忽略。
 
+构建时从 Windows App SDK 读取高亮和分隔线的默认笔刷。鼠标悬停和键盘选中共用半透明填充。启用主题着色时保留配置中的透明度。高亮接近不透明或影响文字对比度时，自动恢复 WinUI 笔刷。
+
 有关的存储位置：
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\DisabledHot`   
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\Focusing`   
@@ -22,7 +24,7 @@
 <td width="10%">
 <dl>
 <dt><b>CornerRadius</b></dt>
-<dt>默认值: 8</dt>
+<dt>Hot 使用 WinUI 控件圆角，其他项默认为 8。</dt>
 </dl>
 </td>
 <td width="20%">
@@ -39,8 +41,8 @@
 <dl>
 <dt><b>DarkMode_Color</b></dt>
 <dt>DisabledHot 默认值: 0</dt>
-<dt>Hot 默认值: 0x41808080</dt>
-<dt>Separator 默认值: 0x30D9D9D9</dt>
+<dt>Hot 默认值: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Separator 默认值: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Focusing 默认值: 0xFFFFFFFF</dt>
 </dl>
 </td>
@@ -58,8 +60,8 @@
 <dl>
 <dt><b>LightMode_Color</b></dt>
 <dt>DisabledHot 默认值: 0</dt>
-<dt>Hot 默认值: 0x30000000</dt>
-<dt>Separator 默认值: 0x30262626</dt>
+<dt>Hot 默认值: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Separator 默认值: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Focusing 默认值: 0xFF000000</dt>
 </dl>
 </td>

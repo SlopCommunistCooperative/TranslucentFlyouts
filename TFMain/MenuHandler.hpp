@@ -34,6 +34,8 @@ namespace TranslucentFlyouts::MenuHandler
 		bool immersiveStyle;
 		// backdrop effect
 		Api::WindowBackdropEffectContext backdropEffect;
+		DWORD surfaceTint;
+		COLORREF textColor;
 		// border
 		Api::BorderContext border;
 		// custom rendering

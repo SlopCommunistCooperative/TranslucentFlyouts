@@ -146,8 +146,7 @@ HRESULT WINAPI ImmersiveHooks::MyDrawThemeBackground(
 		}
 
 		return MenuRendering::HandleDrawThemeBackground(
-			hTheme, hdc, iPartId, iStateId, pRect, pClipRect,
-			actualDrawThemeBackground
+			hTheme, hdc, iPartId, iStateId, pRect, pClipRect
 		);
 	};
 	if (!handler())

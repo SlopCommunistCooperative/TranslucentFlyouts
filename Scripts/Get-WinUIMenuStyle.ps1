@@ -1,4 +1,5 @@
 # Read the menu brushes from the same Windows App SDK used to build TFModern.
+param([string] $HeaderPath)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $packages = [xml](Get-Content -LiteralPath (Join-Path $root 'TFModern\packages.config') -Raw)
@@ -37,7 +38,7 @@ function Get-LightMenuBackdrop($resources) {
     return [Convert]::ToInt32(('{0:x2}' -f $alpha) + $surface.Substring(1), 16)
 }
 
-foreach ($mode in 'Light', 'Default') {
+$styles = foreach ($mode in 'Light', 'Default') {
     $dictionary = $themes | Where-Object Key -eq $mode
     $resources = @{}
     foreach ($entry in $dictionary.ChildNodes) {
@@ -50,6 +51,28 @@ foreach ($mode in 'Light', 'Default') {
         Hot = Get-MenuBrushColor $resources 'MenuFlyoutItemBackgroundPointerOver'
         Separator = Get-MenuBrushColor $resources 'MenuFlyoutSeparatorBackground'
         Radius = [int]$radius[0]
+        Surface = [Convert]::ToUInt32($resources['AcrylicInAppFillColorDefaultBrush'].FallbackColor.Substring(1), 16)
         Backdrop = if ($mode -eq 'Light') { Get-LightMenuBackdrop $resources }
     }
 }
+
+if (!$HeaderPath) { return $styles }
+
+# Use the same neutral brushes for the DLL's fallback and the optional presets.
+$header = @(
+    '#pragma once'
+    'namespace TranslucentFlyouts::MenuAppearance'
+    '{'
+    foreach ($style in $styles) {
+        $name = $style.Mode.ToLowerInvariant() + 'Mode'
+        foreach ($key in 'Hot', 'Separator', 'Surface') {
+            '    constexpr DWORD {0}_{1}Color = 0x{2:X8};' -f $name, $key, $style.$key
+        }
+        '    constexpr DWORD {0}_HotRadius = {1};' -f $name, $style.Radius
+        if ($style.Mode -eq 'Light') {
+            '    constexpr DWORD lightMode_BrightBackdrop = 0x{0:X8};' -f $style.Backdrop
+        }
+    }
+    '}'
+)
+Set-Content -LiteralPath $HeaderPath -Value $header -Encoding Ascii

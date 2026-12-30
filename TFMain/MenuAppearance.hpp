@@ -1,16 +1,13 @@
 ﻿#pragma once
 #include "pch.h"
+#include "WinUIMenuStyle.g.hpp"
+
+namespace TranslucentFlyouts::MenuHandler { struct MenuContext; }
 
 namespace TranslucentFlyouts::MenuAppearance
 {
-	constexpr DWORD lightMode_HotColor{ 0x30000000 };
-	constexpr DWORD darkMode_HotColor{ 0x41808080 };
-
 	constexpr DWORD lightMode_DisabledHotColor{ 0x00000000 };
 	constexpr DWORD darkMode_DisabledHotColor{ 0x00000000 };
-
-	constexpr DWORD lightMode_SeparatorColor{ 0x30262626 };
-	constexpr DWORD darkMode_SeparatorColor{ 0x30D9D9D9 };
 
 	constexpr DWORD lightMode_FocusingColor{ 0xFF000000 };
 	constexpr DWORD darkMode_FocusingColor{ 0xFFFFFFFF };
@@ -21,4 +18,6 @@ namespace TranslucentFlyouts::MenuAppearance
 
 	constexpr int systemOutlineSize{ 1 };
 	constexpr int nonClientMarginStandardSize{ 3 };
+
+	void Prepare(MenuHandler::MenuContext& menu, ULONG buildNumber);
 }

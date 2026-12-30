@@ -43,7 +43,7 @@ Type: <b>DWORD</b>
 <td width="20%">
 <dl>
 <dt>None: 0</dt>
-<dt>Fully Transparent: 1</dt>
+<dt>Transparent: 1</dt>
 <dt>Solid Color: 2</dt>
 <dt>Blurred: 3</dt>
 <dt>Acrylic: 4</dt>
@@ -56,9 +56,8 @@ Type: <b>DWORD</b>
 <td width="30%">
 <dt>Effect and background type used for pop-up controls.</dt>
 <br>
-<dt><b>Windows 10:  </b>Not supported: 6, 7, 8; using 5 is equivalent to using 4</dt>
-<dt><b>Windows 11 22H2+:  </b>Not supported: 2, 3</dt>
-<b>Windows 11 (Before Build 22000):  </b>Not supported: 6, 8
+<dt>For menus, 0 uses the theme surface without blur. Modes 1, 3 and 4 adjust the tint to keep text readable. Mode 6 adds a translucent layer over system acrylic.</dt>
+<dt>On build 22621 and later, menu effect 3 uses 5. On older builds, 5, 6 and 8 use 4. Mode 7 also uses 4 through build 22000.</dt>
 <dt><b>Note: </b>When using 6, 7, 8, the Fluent Menu animation will not be rendered correctly</dt>
 </td>
 </tr>

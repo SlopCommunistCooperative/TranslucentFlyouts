@@ -5,6 +5,8 @@
 > Note:   
 > [Menu](../CONFIG.md) must have `EnableCustomRendering` set to 1 for the values on this page to be considered; otherwise, the values on this page will be ignored.
 
+The build reads the default hover and separator brushes from the Windows App SDK. Mouse and keyboard selection share one translucent fill. Theme colorization keeps the configured alpha. Near-opaque fills and colors that compromise text contrast fall back to the WinUI brush.
+
 Related storage locations:
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\DisabledHot`   
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\Focusing`   
@@ -25,7 +27,7 @@ Type: **DWORD**
 <td width="10%">
 <dl>
 <dt><b>CornerRadius</b></dt>
-<dt>Default Value: 8</dt>
+<dt>Hot uses the WinUI control radius. Other items default to 8.</dt>
 </dl>
 </td>
 <td width="20%">
@@ -42,8 +44,8 @@ Type: **DWORD**
 <dl>
 <dt><b>DarkMode_Color</b></dt>
 <dt>DisabledHot Default Value: 0</dt>
-<dt>Hot Default Value: 0x41808080</dt>
-<dt>Separator Default Value: 0x30D9D9D9</dt>
+<dt>Hot Default Value: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Separator Default Value: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Focusing Default Value: 0xFFFFFFFF</dt>
 </dl>
 </td>
@@ -61,8 +63,8 @@ Type: **DWORD**
 <dl>
 <dt><b>LightMode_Color</b></dt>
 <dt>DisabledHot Default Value: 0</dt>
-<dt>Hot Default Value: 0x30000000</dt>
-<dt>Separator Default Value: 0x30262626</dt>
+<dt>Hot Default Value: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Separator Default Value: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Focusing Default Value: 0xFF000000</dt>
 </dl>
 </td>

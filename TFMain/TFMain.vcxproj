@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition="'$(Platform)'=='x64'">
+    <!-- VC-LTL 5.0.9 fails to unwind registry exceptions during x64 startup on Windows on ARM. -->
+    <SupportLTL>false</SupportLTL>
+  </PropertyGroup>
   <Import Project="..\packages\VC-LTL.5.0.9\build\native\VC-LTL.props" Condition="Exists('..\packages\VC-LTL.5.0.9\build\native\VC-LTL.props')" />
   <Import Project="..\packages\YY.NuGet.Import.Helper.1.0.0.4\build\native\YY.NuGet.Import.Helper.props" Condition="Exists('..\packages\YY.NuGet.Import.Helper.1.0.0.4\build\native\YY.NuGet.Import.Helper.props')" />
   <ItemGroup Label="ProjectConfigurations">
@@ -117,6 +121,16 @@
     <TFDbgHelpLibrary>dbghelp-for-tf.lib</TFDbgHelpLibrary>
     <TFDbgHelpLibrary Condition="'$(Platform)'=='ARM64'">dbghelp.lib</TFDbgHelpLibrary>
   </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Target Name="GenerateWinUIMenuStyle" BeforeTargets="ClCompile"
+          Inputs="$(ProjectDir)..\Scripts\Get-WinUIMenuStyle.ps1;$(ProjectDir)..\TFModern\packages.config;$(MSBuildProjectFullPath)"
+          Outputs="$(IntDir)WinUIMenuStyle.g.hpp">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(ProjectDir)..\Scripts\Get-WinUIMenuStyle.ps1&quot; -HeaderPath &quot;$(IntDir)WinUIMenuStyle.g.hpp&quot;" />
+  </Target>
   <ItemDefinitionGroup Condition="'$(Platform)'=='ARM64'">
     <ClCompile>
       <PreprocessorDefinitions>TF_SYSTEM_DBGHELP;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -260,6 +274,7 @@
     <ClCompile Include="ImmersiveHooks.cpp" />
     <ClCompile Include="FlyoutAnimation.cpp" />
     <ClCompile Include="KbxLabelHooks.cpp" />
+    <ClCompile Include="MenuAppearance.cpp" />
     <ClCompile Include="MenuHandler.cpp" />
     <ClCompile Include="MenuHooks.cpp" />
     <ClCompile Include="MenuRendering.cpp" />

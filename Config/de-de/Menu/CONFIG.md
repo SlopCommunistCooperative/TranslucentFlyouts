@@ -71,7 +71,7 @@ Geben Sie ein: <b>DWORD</b>
 </dl>
 </td>
 <td width="30%">
-<dt>Benutzerdefinierten Rendering-Modus aktivieren. </dt>
+<dt>Eigene Pinsel und Maße aktivieren. Auch bei deaktivierter Option bleibt die WinUI-Auswahl mit Maus und Tastatur durchscheinend.</dt>
 </td>
 </tr>
 

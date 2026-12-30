@@ -4,6 +4,8 @@
 > Hinweis:
 > `EnableCustomRendering` in [Menu](../CONFIG.md) muss 1 sein, sonst wird der Wert dieser Seite ignoriert.
 
+Die Standardpinsel für Hervorhebung und Trennlinien stammen aus dem Windows App SDK. Maus und Tastatur verwenden dieselbe durchscheinende Füllung. Die Designfarbe behält den eingestellten Alphawert. Bei fast deckender Füllung oder zu geringem Textkontrast greift der WinUI-Standard.
+
 Relevante Speicherorte:
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\DisabledHot`
 - `HKEY_CURRENT_USER\SOFTWARE\TranslucentFlyouts\Menu\Focusing`
@@ -22,7 +24,7 @@ Geben Sie ein: <b>DWORD</b>
 <td width="10%">
 <dl>
 <dt><b>CornerRadius</b></dt>
-<dt>Standard: 8</dt>
+<dt>Hot verwendet den WinUI-Eckenradius. Für andere Elemente gilt der Standardwert 8.</dt>
 </dl>
 </td>
 <td width="20%">
@@ -39,8 +41,8 @@ Geben Sie ein: <b>DWORD</b>
 <dl>
 <dt><b>DarkMode_Color</b></dt>
 <dt>DisabledHot Standard: 0</dt>
-<dt>Hot-Standardwert: 0x41808080</dt>
-<dt>Standardwert für Trennzeichen: 0x30D9D9D9</dt>
+<dt>Hot-Standardwert: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Standardwert für Trennzeichen: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Fokussierungsstandard: 0xFFFFFFFF</dt>
 </dl>
 </td>
@@ -58,8 +60,8 @@ Geben Sie ein: <b>DWORD</b>
 <dl>
 <dt><b>LightMode_Color</b></dt>
 <dt>DisabledHot Standard: 0</dt>
-<dt>Hot-Standardwert: 0x30000000</dt>
-<dt>Standardwert für Trennzeichen: 0x30262626</dt>
+<dt>Hot-Standardwert: WinUI MenuFlyoutItemBackgroundPointerOver</dt>
+<dt>Standardwert für Trennzeichen: WinUI MenuFlyoutSeparatorBackground</dt>
 <dt>Fokussierungsstandard: 0xFF000000</dt>
 </dl>
 </td>

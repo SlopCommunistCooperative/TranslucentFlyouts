@@ -142,6 +142,9 @@
     <ClCompile Include="ImmersiveHooks.cpp">
       <Filter>源文件\Menu</Filter>
     </ClCompile>
+    <ClCompile Include="MenuAppearance.cpp">
+      <Filter>源文件\Menu</Filter>
+    </ClCompile>
     <ClCompile Include="MenuHandler.cpp">
       <Filter>源文件\Menu</Filter>
     </ClCompile>

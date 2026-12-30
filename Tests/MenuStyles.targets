@@ -1,0 +1,15 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Exercise the production renderer, with no service or DLL entry point. -->
+  <ItemGroup>
+    <ClCompile Remove="dllmain.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)MenuStyles.cpp">
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <ModuleDefinitionFile></ModuleDefinitionFile>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>

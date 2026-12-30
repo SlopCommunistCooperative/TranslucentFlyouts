@@ -326,40 +326,11 @@ HRESULT WINAPI UxThemeHooks::MyDrawThemeBackground(
 			{
 				return true;
 			}
-
-			if (
-				(iPartId == MENU_POPUPITEM || iPartId == MENU_POPUPITEMFOCUSABLE) &&
-				iStateId == MPI_HOT &&
-				!MenuHandler::g_menuContext.customRendering.enable
-			)
-			{
-				std::wstring_view themeClass
-				{
-					MenuHandler::g_menuContext.useDarkMode ?
-					L"DarkMode_ImmersiveStart::Menu" :
-					L"LightMode_ImmersiveStart::Menu"
-				};
-				wil::unique_htheme themeHandle{ OpenThemeData(nullptr, themeClass.data()) };
-				if (!themeHandle)
-				{
-					return false;
-				}
-
-				g_actualDrawThemeBackground(
-					themeHandle.get(),
-					hdc,
-					iPartId,
-					iStateId,
-					pRect,
-					pClipRect
-				);
-				return true;
-			}
 		}
 
 		if (iPartId == MENU_POPUPBORDERS)
 		{
-			PatBlt(hdc, clipRect.left, clipRect.top, clipRect.right - clipRect.left, clipRect.bottom - clipRect.top, BLACKNESS);
+			MenuRendering::FillSurface(hdc, clipRect);
 			if (!MenuRendering::HandlePopupMenuNonClientBorderColors(hdc, clipRect))
 			{
 				Utils::unique_ext_hdc dc{ hdc };
@@ -379,7 +350,7 @@ HRESULT WINAPI UxThemeHooks::MyDrawThemeBackground(
 			return true;
 		}
 
-		if (!MenuRendering::HandleDrawThemeBackground(hTheme, hdc, iPartId, iStateId, pRect, pClipRect, g_actualDrawThemeBackground))
+		if (!MenuRendering::HandleDrawThemeBackground(hTheme, hdc, iPartId, iStateId, pRect, pClipRect))
 		{
 			return false;
 		}

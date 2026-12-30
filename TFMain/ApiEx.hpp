@@ -5,6 +5,8 @@ namespace TranslucentFlyouts::Api
 {
 	struct WindowBackdropEffectContext
 	{
+		static constexpr DWORD lightMode_GradientColor{ 0x9EDDDDDD };
+		static constexpr DWORD darkMode_GradientColor{ 0x412B2B2B };
 		DWORD effectType;
 		DWORD enableDropShadow;
 		DWORD gradientColor;

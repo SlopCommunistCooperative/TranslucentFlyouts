@@ -42,7 +42,7 @@ Typ: <b>DWORD</b>
 <td width="20%">
 <dl>
 <dt>Keine: 0</dt>
-<dt>Vollständig transparent: 1</dt>
+<dt>Transparent: 1</dt>
 <dt>Volltonfarben: 2</dt>
 <dt>Unschärfe: 3</dt>
 <dt>Acryl: 4</dt>
@@ -55,9 +55,8 @@ Typ: <b>DWORD</b>
 <td width="30%">
 <dt> Der vom Popup-Steuerelement verwendete Effekt- und Hintergrundtyp. </dt>
 <br>
-<dt><b>Windows 10: </b> unterstützt 6, 7, 8 nicht, die Verwendung von 5 entspricht der Verwendung von 4</dt>
-<dt><b>Windows 11 22H2+: </b>2, 3 nicht unterstützt</dt>
-<b>Windows 11 (vor Build 22000): </b> unterstützt 6, 8 nicht
+<dt>Bei Menüs nutzt 0 die Designfarbe ohne Unschärfe. Die Modi 1, 3 und 4 passen die Tönung an den Textkontrast an. Modus 6 ergänzt Systemacryl um eine transparente Farbschicht.</dt>
+<dt>Ab Build 22621 verwendet Menüeffekt 3 den Modus 5. Auf älteren Builds verwenden 5, 6 und 8 den Modus 4. Bis einschließlich Build 22000 gilt das auch für 7.</dt>
 <dt><b>Hinweis: </b>Bei Verwendung von 6, 7, 8 wird die Fluent-Menüanimation nicht korrekt gerendert</dt>
 </td>
 </tr>

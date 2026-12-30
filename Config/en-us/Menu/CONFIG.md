@@ -74,7 +74,7 @@ Type: **DWORD**
 </dl>
 </td>
 <td width="30%">
-<dt>Enable custom rendering mode.</dt>
+<dt>Enable custom brushes and geometry. Hover and keyboard focus keep a translucent WinUI fill even when this setting is off.</dt>
 </td>
 </tr>
 

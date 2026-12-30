@@ -1,43 +1,14 @@
-> [!NOTE] 
-> The project is no longer active! 
->   
-> Dear Users,
-> 
-> It is with a heavy heart that I announce that the TranslucentFlyouts project is no longer actively developed and receive updates.   
-> 
-> Why?   
-> 
-> 1. TranslucentFlyouts has so many features that it is very expensive to maintain. However, there are still more requests for more features.
-> 2. Since users will mostly use TranslucentFlyouts in combination with other appearance tweaks, this means that I can't use an implementation as invasive as StartAllBack.
-> 3. Microsoft is further trampling on msstyle, which makes full coverage of vanilla rendering a necessity, yet libraries that do high-quality 2D rendering almost always introduce multithreading issues.
-> 4. The current implementation of injecting into global applications is seriously buggy, it causes .NET applications to crash however the memory dump file generated is useless and I can't even figure out why it crashes. In addition to this, it crashes some games that have strict anti-cheat features. Unfortunately, I haven't found a stable and reliable way to inject globally.  
-> 
-> There are actually much more issues than you think, but I don't have a nice way to present them all. But I'd say the most important reason is that I don't have that much time to develop it anymore.   
->   
-> Currently TranslucentFlyouts still works without problems on most systems, only a few settings need to be [tweaked](https://github.com/ALTaleX531/TranslucentFlyouts/files/14159185/disable_internet_connection.zip), such as preventing TranslucentFlyouts from downloading symbols that may cause failures, these symbol files are mostly referenced by features that you are unlikely to use.   
-> 
-> I may create a lighter and more stable project to take over TranslucentFlyouts in the future, but who knows when...?
->  
-> I want to express my deepest gratitude for your support and for choosing TranslucentFlyouts. Your enthusiasm and feedback have been invaluable throughout this journey. It has been an immense honor for me to contribute to a project that aimed to enhance your user experience. If TranslucentFlyouts has caused any inconvenience or disruption to your Windows setup, I sincerely apologize.
 # TranslucentFlyouts
-An application that makes most of the win32 popup menus translucent/transparent on Windows 10/11, providing more options to tweak it to meet your need.
 
-Compared to V1, TranslucentFlyouts V2 has better compatibility and the ability to customize.   
-TranslucentFlyouts V1 has been moved to [TranslucentFlyoutsV1](https://github.com/ALTaleX531/TranslucentFlyoutsV1).   
-**TranslucentFlyouts uses [LGNU V3 license](./COPYING.LESSER) started from V2.** 
+[Build for ARM64 and x64](#build-for-windows) · [简体中文](./ReadMe/zh-cn.md)
 
-**I' m developing this program entirely in my spare time without any profit, so it may not get timely updates due to my busy academic schedule. I hope you can understand.**
+TranslucentFlyouts makes Win32 popup menus translucent on Windows 10 and 11. This fork of [ALTaleX531/TranslucentFlyouts](https://github.com/ALTaleX531/TranslucentFlyouts) includes ARM64 and x64 build scripts and optional WinUI menu presets.
 
-[![license](https://img.shields.io/github/license/ALTaleX531/TranslucentFlyouts.svg)](https://www.gnu.org/licenses/lgpl-3.0.en.html)
-[![Github All Releases](https://img.shields.io/github/downloads/ALTaleX531/TranslucentFlyouts/total.svg)](https://github.com/ALTaleX531/TranslucentFlyouts/releases)
-[![GitHub release](https://img.shields.io/github/release/ALTaleX531/TranslucentFlyouts.svg)](https://github.com/ALTaleX531/TranslucentFlyouts/releases/latest)
-<img src="https://img.shields.io/badge/language-c++-F34B7D.svg"/>
-<img src="https://img.shields.io/github/last-commit/ALTaleX531/TranslucentFlyouts.svg"/>  
+[Version 1](https://github.com/ALTaleX531/TranslucentFlyoutsV1) · [GNU LGPL v3](./COPYING.LESSER)
 
-###  Other Languages
-[简体中文](./ReadMe/zh-cn.md)  
 ## Catalog
 - [Gallery](#gallery)
+- [Build for Windows](#build-for-windows)
 - [How to use](#how-to-use)
 - [How to configure](#how-to-configure)
 - [Limitations & Compatibility](#limitations-and-compatibility)
@@ -74,41 +45,82 @@ Windows 11
 
 </details>
 
+## Build for Windows
+
+Run one command in PowerShell from the repository root. Each script locates Visual Studio, restores the project's pinned dependencies, compiles the solution and packages an unsigned Release build. You can also invoke the script by its full path from another directory.
+
+| Target | Command | Archive |
+| --- | --- | --- |
+| ARM64 | `.\Scripts\Build-ARM64.ps1` | `Build\TranslucentFlyouts-ARM64.zip` |
+| x64 | `.\Scripts\Build-x64.ps1` | `Build\TranslucentFlyouts-x64.zip` |
+| Both | `.\Scripts\Build.ps1 -Platform All` | Both archives, built sequentially |
+
+### Prerequisites
+
+- Windows PowerShell 5.1 or PowerShell 7, Visual Studio 2022 or Build Tools 2022 with MSBuild, and Windows SDK 10.0.26100.0 or later.
+- MSVC v143 C++ tools for each target. Select the ARM64 tools for ARM64 and the x64/x86 tools for x64.
+- Git for Windows for ARM64. The first build needs NuGet access and, for ARM64, access to Microsoft Detours on GitHub.
+
+### Build options
+
+```powershell
+# Both Release packages (the default)
+.\Scripts\Build.ps1
+
+# Recompile one target and refresh its ZIP
+.\Scripts\Build-ARM64.ps1 -Rebuild
+
+# Use existing dependencies and produce Debug binaries only
+.\Scripts\Build-x64.ps1 -Configuration Debug -SkipRestore
+
+# Compile a Release build without packaging
+.\Scripts\Build.ps1 -Platform x64 -SkipPackage
+
+# Repackage an existing Release build without recompiling
+.\Scripts\Package.ps1 -Platform x64
+.\Scripts\Package-ARM64.ps1
+```
+
+The [shared build script](Scripts/Build.ps1) accepts `-Platform ARM64`, `x64` or `All`. Both single-target scripts accept the same configuration and switches. `-SkipRestore` requires an existing NuGet restore and, for ARM64, the pinned Detours checkout. ARM64 still runs NMake to check the native library. Debug builds skip packaging.
+
+Binaries are under `Build\<platform>\<configuration>\`. Release packages are staged in the `Package` subdirectory. Intermediate files go to `Cache\`. The scripts stop on build errors and check DLL architecture and the main DLL's DbgHelp dependency before creating a ZIP.
+
+### Test menu styles
+
+After a Release build, run the renderer tests for a target that can run on your machine.
+
+```powershell
+.\Scripts\Test-MenuStyles.ps1 -Platform ARM64
+.\Scripts\Test-MenuStyles.ps1 -Platform x64 -MeasureDesktop
+```
+
+Both targets support `-MeasureDesktop`. The default test checks all nine effects in both themes, including keyboard focus, disabled rows, owner-drawn items, repeated painting and the GDI fallback. The optional desktop pass opens temporary windows over black and white backgrounds. It measures actual glyph and background pixels in normal, hover and focus states and fails below 4.5:1. Keep the lower-left corner of the desktop unobstructed. Tests run in their own process and leave the installed service and registry untouched.
+
+### Architecture details
+
+- **ARM64** builds Microsoft Detours at [the pinned revision](https://github.com/microsoft/Detours/commit/adb07604aa56508448b95bf037c2a6d0d3b6831a) under `packages\Detours-arm64`. A checkout at a different revision is left untouched. Move it aside and rerun if needed. `TFMainARM64.dll` uses Windows DbgHelp and menu compatibility mode. `Menu\NoModernAppBackgroundColor` defaults to 0. x86/x64 instruction patches and cross-thread subclass attachment are unavailable.
+- **x64** uses the Detours NuGet package. TFMain uses the standard MSVC runtime to avoid a VC-LTL exception-handling failure under Windows on ARM. Packaging copies the Microsoft libraries from `Tools\x64` as `dbghelp-for-tf.dll` and `symsrv-for-tf.dll` alongside `TFMain64.dll` and `symsrv.yes`. The x64 installer copies the DbgHelp helper to System32.
+- The DLL in `Release\import` is a link-time stub. Never distribute it. Both ZIPs contain the experimental TFModern DLL and its bootstrap library. The installer runs TFMain. Styling modern flyouts with TFModern still requires x64 XAML signatures.
+
 ## How to use
 
 ### Install
-1. Download the compiled program archive from the [Release](https://github.com/ALTaleX531/TranslucentFlyouts/releases/latest) page.
-2. Unzip it to a location such as "`C:\Program Files`".
-3. Run "`install.cmd`" as administrator.
 
-> [Note!]:   
-> **Downloading symbol files from Microsoft server is required at the first time or after a windows update, otherwise some functionalities will be unavailable!**  
+1. Build the ZIP for your Windows architecture using the [commands above](#build-for-windows). The [upstream releases](https://github.com/ALTaleX531/TranslucentFlyouts/releases/latest) may differ from this fork.
+2. Extract the entire ZIP into a permanent folder, such as `C:\Program Files\TranslucentFlyouts`. Use only one architecture at a time. Both installers use the same sign-in task.
+3. Run `install.cmd` as administrator. Building and packaging alone do not install or start the program.
+
+Features that resolve private Windows symbols may download symbol files on first use or after a Windows update.
 
 ### Uninstall
-1. Run "`uninstall.cmd`" as administrator.
-2. Delete the remaining files. (It is recommended to logoff before doing it)
 
-## Build for Windows ARM64
+Run `uninstall.cmd` as administrator from the installation folder. If files are in use, sign out before removing the remaining files.
 
-Install Visual Studio 2022 Build Tools with the ARM64 C++ toolset and Windows SDK 10.0.26100.0 or later. From a developer prompt targeting ARM64, run:
+### Optional menu presets
 
-```bat
-msbuild TranslucentFlyouts.sln -t:Restore -p:RestorePackagesConfig=true
-git init packages\Detours-arm64
-git -C packages\Detours-arm64 fetch --depth 1 https://github.com/microsoft/Detours.git adb07604aa56508448b95bf037c2a6d0d3b6831a
-git -C packages\Detours-arm64 switch --detach FETCH_HEAD
-pushd packages\Detours-arm64\src
-nmake DETOURS_TARGET_PROCESSOR=ARM64
-popd
-msbuild TranslucentFlyouts.sln -m -p:Configuration=Release -p:Platform=ARM64
-powershell -NoProfile -File Scripts\Package-ARM64.ps1
-```
+Hover and keyboard focus use a translucent neutral brush from the project's Windows App SDK. The menu adjusts the background tint for text contrast. Opaque custom highlights fall back to the WinUI brush. On Windows 11 22H2 and later, menus use Modern Acrylic for legacy Blur. See the [effect settings](Config/en-us/CONFIG.md).
 
-Extract `Build\TranslucentFlyouts-ARM64.zip` into a new permanent folder and run `install.cmd` as administrator. The ARM64 installer uses Windows DbgHelp directly. Leave the build stub in `Build\ARM64\Release\import` out of the installation.
-
-For translucent WinUI highlights and softer separators, import `WinUI-menu.reg`. Choose `Light-menu.reg` for the same styling with a brighter light-mode backdrop that reduces interference from content behind the menu. Packaging derives both presets from the project's Windows App SDK. Both keep your dark backdrop and separator width.
-
-The ARM64 Win32 DLL uses menu compatibility mode. The optional `Menu\NoModernAppBackgroundColor` setting defaults to 0 on ARM64. The x86/x64 instruction patches and cross-thread subclass attachment are unavailable. The experimental `TFModern` DLL still requires x64 XAML signatures to style modern flyouts.
+Import `WinUI-menu.reg` to restore the WinUI highlight and separator colors, including after enabling theme colorization. Choose `Light-menu.reg` to also brighten the light backdrop. Both presets preserve your dark backdrop setting, outline and separator width.
 
 ## How to configure
 Thanks to **[@Satanarious](https://github.com/Satanarious/)**'s hard work, a perfect and easy-to-use GUI can be found [here](https://github.com/Satanarious/TransparentFlyoutsConfig)!  
@@ -117,6 +129,9 @@ Thanks to **[@Satanarious](https://github.com/Satanarious/)**'s hard work, a per
 Of course, you can also modify related registry settings on your own according to the [configuration docs](./Config/en-us/CONFIG.md) .
 
 ## Limitations and Compatibility
+
+The upstream project reported that global hooks can cause crashes in some .NET applications and games with anti-cheat software.
+
 ### Here are some situations that TranslucentFlyouts will always be automatically disabled.
 #### 1. Windows 2000 Style popup menu  
 ![Windows2000](./Images/Unsupported/Windows2000.png)

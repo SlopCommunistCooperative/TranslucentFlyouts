@@ -68,8 +68,6 @@ void Api::DropEffect(std::wstring_view part, HWND hWnd)
 
 void Api::QueryBackdropEffectContext(std::wstring_view part, bool darkMode, WindowBackdropEffectContext& context)
 {
-	constexpr DWORD lightMode_GradientColor{ 0x9EDDDDDD };
-	constexpr DWORD darkMode_GradientColor{ 0x412B2B2B };
 	RtlSecureZeroMemory(&context, sizeof(context));
 
 	context.effectType = RegHelper::Get<DWORD>(
@@ -91,7 +89,7 @@ void Api::QueryBackdropEffectContext(std::wstring_view part, bool darkMode, Wind
 		gradientColor = RegHelper::Get<DWORD>(
 			{ part, L"" },
 			L"DarkMode_GradientColor",
-			darkMode_GradientColor,
+			WindowBackdropEffectContext::darkMode_GradientColor,
 			1
 		);
 	}
@@ -100,7 +98,7 @@ void Api::QueryBackdropEffectContext(std::wstring_view part, bool darkMode, Wind
 		gradientColor = RegHelper::Get<DWORD>(
 			{ part, L"" },
 			L"LightMode_GradientColor",
-			lightMode_GradientColor,
+			WindowBackdropEffectContext::lightMode_GradientColor,
 			1
 		);
 	}
@@ -345,7 +343,8 @@ void Api::QueryMenuCustomRenderingContext(bool darkMode, MenuCustomRenderingCont
 						L"ImmersiveStartHoverBackground"
 					)
 				};
-				context.disabledHot_color = ThemeHelper::GetThemeColorizationColor(colorizationType);
+				context.disabledHot_color = (context.disabledHot_color & 0xff000000) |
+					(ThemeHelper::GetThemeColorizationColor(colorizationType) & 0x00ffffff);
 			}
 		}
 
@@ -359,7 +358,7 @@ void Api::QueryMenuCustomRenderingContext(bool darkMode, MenuCustomRenderingCont
 			context.hot_cornerRadius = RegHelper::Get<DWORD>(
 				{ L"Hot", L"Menu" },
 				L"CornerRadius",
-				MenuAppearance::cornerRadius
+				darkMode ? MenuAppearance::darkMode_HotRadius : MenuAppearance::lightMode_HotRadius
 			);
 			if (darkMode)
 			{
@@ -393,7 +392,9 @@ void Api::QueryMenuCustomRenderingContext(bool darkMode, MenuCustomRenderingCont
 						L"ImmersiveStartHoverBackground"
 					)
 				};
-				context.hot_color = ThemeHelper::GetThemeColorizationColor(colorizationType);
+				// Theme brushes can be opaque. Only take the requested hue.
+				context.hot_color = (context.hot_color & 0xff000000) |
+					(ThemeHelper::GetThemeColorizationColor(colorizationType) & 0x00ffffff);
 			}
 		}
 	}
